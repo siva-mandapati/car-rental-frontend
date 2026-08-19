@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Mail, Lock, User, Phone } from 'lucide-react'
-import api from '../api/axios'
+import api, { getErrorMessage } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import LoadingSpinner from '../components/LoadingSpinner'
 import toast from 'react-hot-toast'
@@ -54,18 +54,19 @@ const RegisterPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     
+    if (loading) return
     if (!validateForm()) return
     
     setLoading(true)
     try {
-      const response = await api.post('/auth/register', formData)
+      const response = await api.post('/auth/register', {
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        password: formData.password
+      })
       const { token, user } = response.data
       
-      // Store in localStorage
-      localStorage.setItem('token', token)
-      localStorage.setItem('user', JSON.stringify(user))
-      
-      // Update AuthContext
       login(user, token)
       
       toast.success('Account created successfully! 🎉', {
@@ -77,7 +78,10 @@ const RegisterPage = () => {
       })
       navigate('/')
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Registration failed', {
+      if (error.response?.data?.validationErrors) {
+        setErrors(error.response.data.validationErrors)
+      }
+      toast.error(getErrorMessage(error, 'Registration failed'), {
         style: {
           border: '1px solid #ef4444',
           background: '#0a0a0a',

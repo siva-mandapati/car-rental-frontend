@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react'
-import api from '../api/axios'
+import api, { getErrorMessage } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import LoadingSpinner from '../components/LoadingSpinner'
 import toast from 'react-hot-toast'
@@ -40,18 +40,17 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     
+    if (loading) return
     if (!validateForm()) return
     
     setLoading(true)
     try {
-      const response = await api.post('/auth/login', formData)
+      const response = await api.post('/auth/login', {
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password
+      })
       const { token, user } = response.data
       
-      // Store in localStorage
-      localStorage.setItem('token', token)
-      localStorage.setItem('user', JSON.stringify(user))
-      
-      // Update AuthContext
       login(user, token)
       
       toast.success('Welcome back! 👋', {
@@ -68,7 +67,7 @@ const LoginPage = () => {
         navigate('/')
       }
     } catch (error) {
-      toast.error('Invalid email or password', {
+      toast.error(getErrorMessage(error, 'Invalid email or password'), {
         style: {
           border: '1px solid #ef4444',
           background: '#0a0a0a',
@@ -143,6 +142,11 @@ const LoginPage = () => {
                 {errors.password && (
                   <p className="text-[#e63022] text-sm mt-1">{errors.password}</p>
                 )}
+                <div className="text-right mt-2">
+                  <Link to="/forgot-password" className="text-sm text-gray-400 hover:text-[#e63022] transition-colors">
+                    Forgot password?
+                  </Link>
+                </div>
               </div>
 
               <button

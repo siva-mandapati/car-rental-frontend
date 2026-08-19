@@ -13,7 +13,7 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/register" replace />
+    return <Navigate to="/login" replace />
   }
 
   if (requiredRole === 'ADMIN' && !isAdmin) {
