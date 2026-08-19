@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -9,13 +9,14 @@ import CarsPage from './pages/CarsPage'
 import CarDetailPage from './pages/CarDetailPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import DashboardPage from './pages/DashboardPage'
 import ProfilePage from './pages/ProfilePage'
 import AdminPage from './pages/AdminPage'
 
 function AppRoutes() {
-  const { isAuthenticated, loading } = useAuth()
-  const location = useLocation()
+  const { loading } = useAuth()
 
   if (loading) {
     return (
@@ -25,13 +26,6 @@ function AppRoutes() {
     )
   }
 
-  const publicRoutes = ['/login', '/register']
-  const isPublicRoute = publicRoutes.includes(location.pathname)
-
-  if (!isAuthenticated && !isPublicRoute) {
-    return <Navigate to="/register" replace />
-  }
-
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
@@ -39,6 +33,8 @@ function AppRoutes() {
       <Route path="/cars/:id" element={<CarDetailPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="/dashboard"
         element={
